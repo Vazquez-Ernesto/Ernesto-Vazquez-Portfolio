@@ -61,14 +61,20 @@ describe('suite report formatting', () => {
     const summary = { total: 10, passed: 7, pending: 3, complete: false };
 
     expect(formatSummary(summary, ui.en.suite)).toBe('10 scenarios (7 passed, 3 pending)');
-    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (7 pasaron, 3 pendientes)');
+    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 7, pendientes: 3)');
+  });
+
+  it('reads correctly in Spanish when a count is exactly one', () => {
+    const summary = { total: 10, passed: 1, pending: 9, complete: false };
+
+    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 1, pendientes: 9)');
   });
 
   it('uses the complete template when everything passed', () => {
     const summary = { total: 10, passed: 10, pending: 0, complete: true };
 
     expect(formatSummary(summary, ui.en.suite)).toBe('10 scenarios (10 passed)');
-    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (10 pasaron)');
+    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 10)');
   });
 });
 

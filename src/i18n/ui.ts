@@ -559,8 +559,9 @@ const es: UiStrings = {
     reportTitle: "Reporte de la suite",
     reportSubtitle: "Esta visita, como una corrida de tests",
     reportNote: "Un escenario pasa cuando viste su sección. Los pendientes te llevan a lo que te salteaste.",
-    summaryPartial: "{total} escenarios ({passed} pasaron, {pending} pendientes)",
-    summaryComplete: "{total} escenarios ({passed} pasaron)",
+    // Etiqueta antes del número: así no hay que concordar "1 pasó" / "2 pasaron".
+    summaryPartial: "{total} escenarios (pasaron: {passed}, pendientes: {pending})",
+    summaryComplete: "{total} escenarios (pasaron: {passed})",
     scenarios: [
       { id: "home", name: "Un visitante llega al portfolio" },
       { id: "about", name: "El perfil explica qué hago y cómo" },
