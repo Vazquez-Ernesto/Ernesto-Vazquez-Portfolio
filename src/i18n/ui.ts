@@ -137,20 +137,6 @@ export interface UiStrings {
   footer: {
     builtWith: string;
   };
-  suite: {
-    barLabel: string;
-    fileName: string;
-    feature: string;
-    scenarioKeyword: string;
-    passedLabel: string;
-    pendingLabel: string;
-    reportTitle: string;
-    reportSubtitle: string;
-    reportNote: string;
-    summaryPartial: string;
-    summaryComplete: string;
-    scenarios: { id: string; name: string }[];
-  };
   cv: {
     metaTitle: string;
     metaDescription: string;
@@ -336,31 +322,6 @@ const en: UiStrings = {
   },
   footer: {
     builtWith: "Built with Astro.",
-  },
-  suite: {
-    barLabel: "Suite progress: one scenario per section",
-    fileName: "portfolio.feature",
-    feature: "Feature: Get to know Ernesto in one scroll",
-    scenarioKeyword: "Scenario",
-    passedLabel: "passed",
-    pendingLabel: "pending",
-    reportTitle: "Suite Report",
-    reportSubtitle: "This visit, as a test run",
-    reportNote: "A scenario passes once you have seen its section. Pending ones take you to what you skipped.",
-    summaryPartial: "{total} scenarios ({passed} passed, {pending} pending)",
-    summaryComplete: "{total} scenarios ({passed} passed)",
-    scenarios: [
-      { id: "home", name: "A visitor lands on the portfolio" },
-      { id: "about", name: "The profile explains what I do and how" },
-      { id: "experience", name: "The career path is on record" },
-      { id: "skills", name: "The toolbox is declared" },
-      { id: "certifications", name: "The learning continues" },
-      { id: "evidence", name: "Every skill traces back to proof" },
-      { id: "projects", name: "The work is public" },
-      { id: "knowledge", name: "Answers come with their sources" },
-      { id: "agents", name: "The QA agents run live" },
-      { id: "contact", name: "The visitor knows how to reach me" },
-    ],
   },
   cv: {
     metaTitle: "Resume — Ernesto Vázquez · QA Automation Engineer / SDET",
@@ -548,32 +509,6 @@ const es: UiStrings = {
   },
   footer: {
     builtWith: "Hecho con Astro.",
-  },
-  suite: {
-    barLabel: "Progreso de la suite: un escenario por sección",
-    fileName: "portfolio.feature",
-    feature: "Característica: Conocer a Ernesto en un scroll",
-    scenarioKeyword: "Escenario",
-    passedLabel: "pasó",
-    pendingLabel: "pendiente",
-    reportTitle: "Reporte de la suite",
-    reportSubtitle: "Esta visita, como una corrida de tests",
-    reportNote: "Un escenario pasa cuando viste su sección. Los pendientes te llevan a lo que te salteaste.",
-    // Etiqueta antes del número: así no hay que concordar "1 pasó" / "2 pasaron".
-    summaryPartial: "{total} escenarios (pasaron: {passed}, pendientes: {pending})",
-    summaryComplete: "{total} escenarios (pasaron: {passed})",
-    scenarios: [
-      { id: "home", name: "Un visitante llega al portfolio" },
-      { id: "about", name: "El perfil explica qué hago y cómo" },
-      { id: "experience", name: "La trayectoria queda registrada" },
-      { id: "skills", name: "Las herramientas están declaradas" },
-      { id: "certifications", name: "El aprendizaje continúa" },
-      { id: "evidence", name: "Cada skill se traza a una prueba" },
-      { id: "projects", name: "El trabajo es público" },
-      { id: "knowledge", name: "Las respuestas traen sus fuentes" },
-      { id: "agents", name: "Los agentes de QA corren en vivo" },
-      { id: "contact", name: "El visitante sabe cómo contactarme" },
-    ],
   },
   cv: {
     metaTitle: "CV — Ernesto Vázquez · QA Automation Engineer / SDET",

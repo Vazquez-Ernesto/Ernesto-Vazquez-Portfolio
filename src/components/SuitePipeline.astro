@@ -1,13 +1,13 @@
 ---
+import { getSuiteText } from '../features/suite-run/suiteText';
 import { defaultLocale, type Locale } from '../i18n/locale';
-import { ui } from '../i18n/ui';
 
 interface Props {
   locale?: Locale;
 }
 
 const { locale = defaultLocale } = Astro.props;
-const s = ui[locale].suite;
+const s = getSuiteText(locale);
 ---
 
 <!-- Hidden until the script takes over: without JS there is no run to show. -->

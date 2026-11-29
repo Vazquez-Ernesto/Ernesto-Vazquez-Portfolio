@@ -6,9 +6,11 @@ import {
   markPassed,
   summarize,
 } from '../src/features/suite-run/suiteRun';
-import { ui } from '../src/i18n/ui';
+import { getSuiteText } from '../src/features/suite-run/suiteText';
 
 const ids = ['home', 'about', 'contact'];
+const en = getSuiteText('en');
+const es = getSuiteText('es');
 
 describe('suite run', () => {
   it('starts with every scenario pending', () => {
@@ -60,26 +62,43 @@ describe('suite report formatting', () => {
   it('uses the partial template while scenarios are pending', () => {
     const summary = { total: 10, passed: 7, pending: 3, complete: false };
 
-    expect(formatSummary(summary, ui.en.suite)).toBe('10 scenarios (7 passed, 3 pending)');
-    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 7, pendientes: 3)');
+    expect(formatSummary(summary, en)).toBe('10 scenarios (7 passed, 3 pending)');
+    expect(formatSummary(summary, es)).toBe('10 escenarios (pasaron: 7, pendientes: 3)');
   });
 
   it('reads correctly in Spanish when a count is exactly one', () => {
     const summary = { total: 10, passed: 1, pending: 9, complete: false };
 
-    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 1, pendientes: 9)');
+    expect(formatSummary(summary, es)).toBe('10 escenarios (pasaron: 1, pendientes: 9)');
   });
 
   it('uses the complete template when everything passed', () => {
     const summary = { total: 10, passed: 10, pending: 0, complete: true };
 
-    expect(formatSummary(summary, ui.en.suite)).toBe('10 scenarios (10 passed)');
-    expect(formatSummary(summary, ui.es.suite)).toBe('10 escenarios (pasaron: 10)');
+    expect(formatSummary(summary, en)).toBe('10 scenarios (10 passed)');
+    expect(formatSummary(summary, es)).toBe('10 escenarios (pasaron: 10)');
   });
 });
 
-describe('suite scenarios catalog', () => {
-  it('declares the same scenario ids in both locales', () => {
-    expect(ui.es.suite.scenarios.map((s) => s.id)).toEqual(ui.en.suite.scenarios.map((s) => s.id));
+describe('suite text', () => {
+  it('lists one scenario per home section, in page order', () => {
+    const pageOrder = ['home', 'about', 'experience', 'skills', 'certifications', 'evidence', 'projects', 'knowledge', 'agents', 'contact'];
+
+    expect(en.scenarios.map((s) => s.id)).toEqual(pageOrder);
+    expect(es.scenarios.map((s) => s.id)).toEqual(pageOrder);
+  });
+
+  it('leaves no string empty in either locale', () => {
+    for (const text of [en, es]) {
+      const { scenarios, ...labels } = text;
+      const values = [...Object.values(labels), ...scenarios.map((s) => s.name)];
+
+      for (const value of values) expect(value.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('actually translates the scenario names', () => {
+    expect(es.scenarios[0]?.name).not.toBe(en.scenarios[0]?.name);
+    expect(es.scenarioKeyword).toBe('Escenario');
   });
 });
