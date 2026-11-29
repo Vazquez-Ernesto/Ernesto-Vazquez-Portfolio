@@ -166,7 +166,7 @@ const en: UiStrings = {
   meta: {
     title: "Ernesto Vázquez — QA Automation Engineer / SDET · AI Quality Engineering",
     description:
-      "QA Automation Engineer with 5+ years in banking and telecom. Java + Cucumber frameworks for mission-critical systems and LLM agents for QA in production. Founder of QAdvanced.",
+      "QA Automation Engineer with 4+ years in banking and telecom. Java + Cucumber frameworks for mission-critical systems and LLM agents for QA in production. Founder of QAdvanced.",
   },
   nav: {
     about: "About",
@@ -353,7 +353,7 @@ const es: UiStrings = {
   meta: {
     title: "Ernesto Vázquez — QA Automation Engineer / SDET · AI Quality Engineering",
     description:
-      "QA Automation Engineer con más de 5 años en banca y telecomunicaciones. Frameworks Java + Cucumber para sistemas críticos y agentes LLM para QA en producción. Fundador de QAdvanced.",
+      "QA Automation Engineer con más de 4 años en banca y telecomunicaciones. Frameworks Java + Cucumber para sistemas críticos y agentes LLM para QA en producción. Fundador de QAdvanced.",
   },
   nav: {
     about: "Sobre mí",

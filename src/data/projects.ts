@@ -73,7 +73,7 @@ export const projects: Project[] = [
     id: "portfolio",
     title: "Ernesto Vázquez Portfolio",
     description:
-      "Static engineering portfolio showcasing 5+ years of QA automation and software development. It is also the first product used to test evidence-driven architectural decisions through EAPA.",
+      "Static engineering portfolio showcasing 4+ years of QA automation and software development. It is also the first product used to test evidence-driven architectural decisions through EAPA.",
     technologies: ["Astro", "TypeScript", "Tailwind CSS v4", "Static Output"],
     github: "https://github.com/Vazquez-Ernesto/Ernesto-Vazquez-Portfolio",
     live: "https://ernesto-vazquez-portfolio.vercel.app/",
