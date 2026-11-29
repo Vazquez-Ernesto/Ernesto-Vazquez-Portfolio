@@ -1,0 +1,221 @@
+---
+import { getSuiteText } from '../features/suite-run/suiteText';
+import { defaultLocale, type Locale } from '../i18n/locale';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = defaultLocale } = Astro.props;
+const s = getSuiteText(locale);
+---
+
+<!-- Hidden until the script takes over: without JS there is no run to show. -->
+<div
+  data-suite-bar
+  hidden
+  data-keyword={s.scenarioKeyword}
+  data-passed-label={s.passedLabel}
+  data-pending-label={s.pendingLabel}
+  data-summary-partial={s.summaryPartial}
+  data-summary-complete={s.summaryComplete}
+  class="print:hidden"
+>
+  <!-- Spacer so the fixed bar never covers the footer -->
+  <div class="h-9" aria-hidden="true"></div>
+
+  <nav
+    aria-label={s.barLabel}
+    class="fixed bottom-0 inset-x-0 z-40 h-9 bg-brand-bg/95 backdrop-blur-md border-t border-brand-border font-mono text-xs"
+  >
+    <div class="max-w-6xl mx-auto h-full px-4 flex items-center gap-3">
+      <span class="hidden sm:inline text-brand-muted shrink-0">{s.fileName}</span>
+
+      <ol class="flex items-center shrink-0">
+        {s.scenarios.map((scenario) => (
+          <li>
+            <a
+              href={`#${scenario.id}`}
+              data-suite-stage={scenario.id}
+              data-name={scenario.name}
+              data-status="pending"
+              title={`${s.scenarioKeyword}: ${scenario.name}`}
+              aria-label={`${s.scenarioKeyword}: ${scenario.name} (${s.pendingLabel})`}
+              class="suite-stage"
+            ></a>
+          </li>
+        ))}
+      </ol>
+
+      <span data-suite-count class="text-brand-text tabular-nums shrink-0"></span>
+      <span data-suite-current class="hidden md:block min-w-0 truncate text-brand-muted"></span>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .suite-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 2.25rem;
+  }
+  .suite-stage::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    border: 1px solid rgb(148 163 184 / 0.6);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .suite-stage[data-status="passed"]::before {
+    background-color: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+  }
+  .suite-stage[data-current="true"]::before {
+    outline: 1px solid var(--color-brand-text);
+    outline-offset: 2px;
+  }
+  .suite-stage:focus-visible {
+    outline: 2px solid var(--color-brand-green);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .suite-stage::before {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    createSuiteRun,
+    formatDuration,
+    formatSummary,
+    markPassed,
+    summarize,
+  } from '../features/suite-run/suiteRun';
+
+  // A section only counts as seen if it stays in the middle of the screen this
+  // long. Flying past it on the way to another anchor does not pass the scenario.
+  const DWELL_MS = 700;
+
+  const bar = document.querySelector<HTMLElement>('[data-suite-bar]');
+
+  if (bar && 'IntersectionObserver' in window) {
+    const stages = [...bar.querySelectorAll<HTMLAnchorElement>('[data-suite-stage]')];
+    const count = bar.querySelector<HTMLElement>('[data-suite-count]');
+    const current = bar.querySelector<HTMLElement>('[data-suite-current]');
+
+    const report = document.querySelector<HTMLElement>('[data-suite-report]');
+    const summaryEl = report?.querySelector<HTMLElement>('[data-suite-summary]');
+    const durationEl = report?.querySelector<HTMLElement>('[data-suite-duration]');
+
+    const keyword = bar.dataset.keyword ?? '';
+    const passedLabel = bar.dataset.passedLabel ?? '';
+    const pendingLabel = bar.dataset.pendingLabel ?? '';
+    const templates = {
+      summaryPartial: bar.dataset.summaryPartial ?? '',
+      summaryComplete: bar.dataset.summaryComplete ?? '',
+    };
+
+    const run = createSuiteRun(stages.map((stage) => stage.dataset.suiteStage ?? ''));
+    const startedAt = performance.now();
+    const dwellTimers = new Map<string, number>();
+    let finishedAt: number | null = null;
+
+    const scenarioLine = (stage: HTMLAnchorElement) => `${keyword}: ${stage.dataset.name ?? ''}`;
+
+    function renderDuration() {
+      if (durationEl) durationEl.textContent = formatDuration((finishedAt ?? performance.now()) - startedAt);
+    }
+
+    function render() {
+      const summary = summarize(run);
+      if (summary.complete && finishedAt === null) finishedAt = performance.now();
+
+      for (const stage of stages) {
+        const id = stage.dataset.suiteStage ?? '';
+        const passed = run.passed.has(id);
+        const label = passed ? passedLabel : pendingLabel;
+
+        stage.dataset.status = passed ? 'passed' : 'pending';
+        stage.setAttribute('aria-label', `${scenarioLine(stage)} (${label})`);
+
+        const row = report?.querySelector<HTMLElement>(`[data-suite-row="${id}"]`);
+        if (row) {
+          row.dataset.status = stage.dataset.status;
+          const status = row.querySelector<HTMLElement>('[data-suite-row-status]');
+          if (status) status.textContent = label;
+        }
+      }
+
+      if (count) count.textContent = `${summary.passed}/${summary.total}`;
+      if (summaryEl) {
+        summaryEl.textContent = formatSummary(summary, templates);
+        summaryEl.dataset.complete = String(summary.complete);
+      }
+      renderDuration();
+    }
+
+    let currentId: string | null = null;
+
+    /** Pass null when no section is being read (e.g. the visitor is on the report). */
+    function setCurrent(id: string | null) {
+      currentId = id;
+      if (current) current.textContent = '';
+      for (const stage of stages) {
+        const isCurrent = stage.dataset.suiteStage === id;
+        stage.dataset.current = String(isCurrent);
+        if (isCurrent && current) current.textContent = scenarioLine(stage);
+      }
+    }
+
+    // Thin band across the middle of the viewport: whatever crosses it is the
+    // section being read right now.
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          window.clearTimeout(dwellTimers.get(id));
+          dwellTimers.delete(id);
+
+          if (!entry.isIntersecting) {
+            if (currentId === id) setCurrent(null);
+            continue;
+          }
+
+          setCurrent(id);
+          if (run.passed.has(id)) continue;
+
+          dwellTimers.set(
+            id,
+            window.setTimeout(() => {
+              dwellTimers.delete(id);
+              if (markPassed(run, id)) render();
+            }, DWELL_MS),
+          );
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+    );
+
+    for (const id of run.ids) {
+      const section = document.getElementById(id);
+      if (section) sectionObserver.observe(section);
+    }
+
+    if (report) {
+      report.hidden = false;
+      // Refresh the elapsed time whenever the visitor reaches the report.
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) renderDuration();
+      }).observe(report);
+    }
+
+    bar.hidden = false;
+    render();
+  }
+</script>
