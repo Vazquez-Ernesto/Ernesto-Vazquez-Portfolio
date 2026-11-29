@@ -1,0 +1,89 @@
+---
+import SectionHeader from './ui/SectionHeader.astro';
+import { defaultLocale, type Locale } from '../i18n/locale';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = defaultLocale } = Astro.props;
+const s = ui[locale].suite;
+---
+
+<!-- Hidden until the SuitePipeline script takes over: without JS there is no run to report. -->
+<section
+  id="suite-report"
+  data-suite-report
+  hidden
+  class="py-20 bg-brand-card border-t border-brand-border"
+>
+  <div class="max-w-3xl mx-auto px-6">
+    <SectionHeader title={s.reportTitle} subtitle={s.reportSubtitle} />
+
+    <div class="mt-10 rounded-lg border border-brand-border bg-brand-bg font-mono text-sm overflow-hidden">
+      <div class="px-4 py-2 border-b border-brand-border text-brand-muted text-xs">
+        {s.fileName}
+      </div>
+
+      <div class="p-4 md:p-6">
+        <p class="text-brand-text mb-4">{s.feature}</p>
+
+        <ol class="space-y-2">
+          {s.scenarios.map((scenario) => (
+            <li data-suite-row={scenario.id} data-status="pending" class="suite-row flex items-baseline gap-3">
+              <span class="suite-mark" aria-hidden="true"></span>
+              <a href={`#${scenario.id}`} class="suite-link min-w-0">
+                {s.scenarioKeyword}: {scenario.name}
+              </a>
+              <span data-suite-row-status class="suite-status ml-auto shrink-0 text-xs">
+                {s.pendingLabel}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <p data-suite-summary data-complete="false" class="suite-summary mt-6 font-semibold"></p>
+        <p data-suite-duration class="text-brand-muted"></p>
+      </div>
+    </div>
+
+    <p class="mt-4 text-center text-brand-muted text-sm">{s.reportNote}</p>
+  </div>
+</section>
+
+<style>
+  .suite-mark::before {
+    content: "○";
+    color: var(--color-brand-muted);
+  }
+  .suite-link,
+  .suite-status,
+  .suite-summary {
+    color: var(--color-brand-muted);
+    transition: color 0.3s ease;
+  }
+  .suite-link:hover {
+    text-decoration: underline;
+  }
+
+  .suite-row[data-status="passed"] .suite-mark::before {
+    content: "✓";
+    color: var(--color-brand-green);
+  }
+  .suite-row[data-status="passed"] .suite-link {
+    color: var(--color-brand-text);
+  }
+  .suite-row[data-status="passed"] .suite-status,
+  .suite-summary[data-complete="true"] {
+    color: var(--color-brand-green);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .suite-link,
+    .suite-status,
+    .suite-summary {
+      transition: none;
+    }
+  }
+</style>

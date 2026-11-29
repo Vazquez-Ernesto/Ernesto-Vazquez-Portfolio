@@ -12,6 +12,8 @@ import KnowledgeExplorer from '../../components/KnowledgeExplorer.astro';
 import AgentsLab from '../../components/AgentsLab.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
+import SuiteReport from '../../components/SuiteReport.astro';
+import SuitePipeline from '../../components/SuitePipeline.astro';
 import { ui } from '../../i18n/ui';
 
 const locale = "es";
@@ -31,8 +33,10 @@ const t = ui[locale];
     <KnowledgeExplorer locale={locale} />
     <AgentsLab locale={locale} />
     <Contact locale={locale} />
+    <SuiteReport locale={locale} />
   </main>
   <Footer locale={locale} />
+  <SuitePipeline locale={locale} />
 </BaseLayout>
 
 <script>
