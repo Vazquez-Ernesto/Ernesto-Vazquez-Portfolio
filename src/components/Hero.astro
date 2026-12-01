@@ -31,14 +31,22 @@ const profile = getProfile(locale);
     <div class="mb-8 flex justify-center">
       <div class="relative">
         <div class="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-2 border-brand-green/40 shadow-lg shadow-brand-green/10">
-          <img
+          <!--
+            Parallax 3D (img-auto-parallax). Usa un mapa de profundidad
+            precalculado (src-depth), así el visitante no descarga ningún modelo.
+            Sin WebGPU, o con "reducir movimiento", se ve como un <img> normal.
+          -->
+          <img-auto-parallax
             src="/images/Profile.jpg"
+            src-depth="/images/Profile.depth.png"
             alt="Ernesto Vázquez"
             width="144"
             height="144"
-            class="w-full h-full object-cover"
+            class="block w-full h-full object-cover"
             loading="eager"
-          />
+            trigger="page-hover gyro"
+            strength="0.04"
+          ></img-auto-parallax>
         </div>
         <!-- Green glow ring -->
         <div class="absolute inset-0 rounded-full border border-brand-green/20 scale-110 animate-pulse"></div>
@@ -126,3 +134,12 @@ const profile = getProfile(locale);
     </svg>
   </div>
 </section>
+
+<script>
+  // Quien pidió "reducir movimiento" en su sistema ve la foto quieta.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('img-auto-parallax').forEach((el) => el.setAttribute('disabled', ''));
+  }
+  // Registra <img-auto-parallax>. Astro lo empaqueta y lo carga como módulo.
+  import 'img-auto-parallax/define';
+</script>
