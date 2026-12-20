@@ -16,6 +16,23 @@ const profile = getProfile(locale);
   id="home"
   class="relative min-h-screen flex items-center justify-center overflow-hidden"
 >
+  <!--
+    Ambient loop generated with Higgsfield. It has no <source> on purpose: the
+    script below attaches it only when the video should play, so mobile,
+    data saver and reduced-motion visitors never download it.
+  -->
+  <video
+    data-hero-video
+    data-src="/videos/hero-loop.mp4"
+    class="hero-video absolute inset-0 w-full h-full object-cover pointer-events-none"
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+    tabindex="-1"
+  ></video>
+
   <!-- Grid background -->
   <div class="absolute inset-0 hero-grid opacity-100"></div>
 
@@ -126,3 +143,44 @@ const profile = getProfile(locale);
     </svg>
   </div>
 </section>
+
+<style>
+  /* Hidden until the first frame plays, so a slow or missing file never shows a black box. */
+  .hero-video {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .hero-video.is-playing {
+    opacity: 0.45;
+  }
+</style>
+
+<script>
+  import { shouldPlayHeroVideo } from '../features/hero-video/shouldPlayHeroVideo';
+
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+
+  const play =
+    video?.dataset.src &&
+    shouldPlayHeroVideo({
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      wideScreen: window.matchMedia('(min-width: 768px)').matches,
+      saveData: connection?.saveData === true,
+    });
+
+  if (video && play) {
+    const source = document.createElement('source');
+    source.src = video.dataset.src ?? '';
+    source.type = 'video/mp4';
+    video.append(source);
+
+    video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+
+    // Only spend CPU while the hero is on screen.
+    new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }).observe(video);
+  }
+</script>
